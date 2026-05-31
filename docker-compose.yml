@@ -1,0 +1,44 @@
+# Local development stack: Postgres + Redis.
+# Production uses managed services (Neon + Upstash) — see infra/terraform.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: satija-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: satija
+      POSTGRES_PASSWORD: satija
+      POSTGRES_DB: satija
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U satija -d satija"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: satija-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local

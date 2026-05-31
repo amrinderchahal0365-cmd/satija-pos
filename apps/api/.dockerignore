@@ -1,0 +1,17 @@
+node_modules
+dist
+.turbo
+.next
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.git
+.github
+.vscode
+.idea
+**/*.test.ts
+**/*.e2e-spec.ts
+test/
